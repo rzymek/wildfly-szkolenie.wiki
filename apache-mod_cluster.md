@@ -8,7 +8,9 @@
     tar zxvf ../mod_cluster-1.3.1.Final-linux2-x64-so.tar.gz
     mv -i mod_* /usr/lib/apache2/modules/`
 
-`/etc/apache2/mods-available/mod_cluster.load` (new file):
+https://gist.github.com/slok/1543449/585706b9bab166f26d8abc3fa9d91af2d8fcb059
+
+`/etc/apache2/mods-enabled/mod_cluster.load` (new file):
 
 
     LoadModule proxy_module /usr/lib/apache2/modules/mod_proxy.so 
@@ -19,3 +21,49 @@
     LoadModule proxy_cluster_module/ usr/lib/apache2/modules/mod_proxy_cluster.so 
     LoadModule advertise_module /usr/lib/apache2/modules/mod_advertise.so
     
+    
+`/etc/apache2/mods-enabled/mod_cluster.conf`:
+
+    CreateBalancers 1
+    
+    <IfModule manager_module>
+        Listen 127.0.0.1:6666
+        ManagerBalancerName mycluster
+    
+        <VirtualHost 127.0.0.1:6666>
+            KeepAliveTimeout 300
+            MaxKeepAliveRequests 0
+            AdvertiseFrequency 5
+            ServerAdvertise On
+    
+            <Location />
+                Order deny,allow
+                Allow from all
+            </Location>
+    
+         </VirtualHost>
+    
+    </IfModule>
+    
+
+`/etc/apache2/sites-enabled/mod_cluser.conf`:
+    NameVirtualHost *:80
+    <VirtualHost *:80>
+    
+        ProxyPass / balancer://mycluster stickysession=JSESSIONID|jsessionid nofailover=On
+        ProxyPassReverse / balancer://mycluster
+        ProxyPreserveHost On
+    
+        <Location />
+            Order deny,allow
+            Allow from All
+        </Location>
+    
+       <Location /mod_cluster-manager>
+          SetHandler mod_cluster-manager
+          Order deny,allow
+          #Deny from all
+          Allow from All
+       </Location>
+    
+    </VirtualHost>
