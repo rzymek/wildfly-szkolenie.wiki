@@ -1,5 +1,8 @@
-* apache 2.2 -> mod_cluster 1.2
+* apache 2.2 -> mod_cluster 1.2 (recommended)
 * apache 2.4 -> mod_cluster 1.3
+
+Wildfly Cookbook - książka
+https://github.com/stuartwdouglas/modcluster-example
 
 [linux-x86_64 mod_cluster binaries](http://downloads.jboss.org/mod_cluster//1.3.1.Final/linux-x86_64/mod_cluster-1.3.1.Final-linux2-x64-so.tar.gz)
 
